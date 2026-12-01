@@ -1,0 +1,18 @@
+# Raw downloaded Zenodo metagenomic archives & extracted TSVs (re-downloadable via Zenodo DOI: 10.5281/zenodo.4454489)
+data/
+*.zip
+*.tar.gz
+
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

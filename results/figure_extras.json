@@ -1,0 +1,33 @@
+{
+  "pcoa_var_pct": [
+    7.392965044343351,
+    5.116767909153317
+  ],
+  "core_taxa_top10": [
+    "Parvimonas micra [ref_mOTU_v25_04287]",
+    "Bacteroides fragilis [ref_mOTU_v25_01598]",
+    "Faecalibacterium species incertae sedis [meta_mOTU_v25_12403]",
+    "Streptococcus sp. [ref_mOTU_v25_01350]",
+    "Eubacterium sp. CAG:180 [ref_mOTU_v25_07675]",
+    "Clostridiales species incertae sedis [meta_mOTU_v25_12654]",
+    "Fusobacterium nucleatum subsp. animalis [ref_mOTU_v25_01001]",
+    "Gemella morbillorum [ref_mOTU_v25_11495]",
+    "Clostridiales species incertae sedis [meta_mOTU_v25_14425]",
+    "Blautia obeum/wexlerae [ref_mOTU_v25_02154]"
+  ],
+  "core_taxa_pi_top10": [
+    1.0,
+    1.0,
+    0.98,
+    0.98,
+    0.98,
+    0.96,
+    0.94,
+    0.92,
+    0.92,
+    0.9
+  ],
+  "mean_risk_ibd": 0.3280002544007834,
+  "ibd_fpr": 0.2,
+  "mean_risk_crc_all": 0.6552050816557187
+}
