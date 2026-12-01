@@ -162,9 +162,9 @@ def generate_all_figures():
     axes[0].grid(axis="y", alpha=0.5)
     
     # Right: Real Core Invariant Causal Taxa Selection Frequencies
-    top_taxa = extras["core_taxa_top10"]
+    top_taxa = summary["core_taxa"][:10]
     clean_taxa = [t.split("[")[0].strip() if "[" in t else t for t in top_taxa]
-    freqs = extras["core_taxa_pi_top10"]
+    freqs = summary["core_taxa_pi"][:10]
     
     axes[1].barh(range(len(clean_taxa)), freqs, color="#59a14f", edgecolor="black")
     axes[1].set_yticks(range(len(clean_taxa)))
@@ -207,7 +207,9 @@ def generate_all_figures():
     
     # Right: Real Cross-Disease Stress Test (CRC vs IBD Dysbiosis Negative Control)
     diag_groups = ["Healthy (CTR)\n(N=593)", "IBD Dysbiosis\n(Franzosa, N=220)", "Colorectal Cancer\n(All CRC, N=632)"]
-    mean_scores = [summary["mean_risk_ctr"], extras["mean_risk_ibd"], extras["mean_risk_crc_all"]]
+    ibd_mean = summary["ibd_metrics"]["rapid_mean"]
+    crc_mean = summary["mean_risk_crc_all"]
+    mean_scores = [summary["mean_risk_ctr"], ibd_mean, crc_mean]
     
     bars_ibd = axes[1].bar(diag_groups, mean_scores, color=["#59a14f", "#b07aa1", "#e15759"], edgecolor="black", width=0.5)
     axes[1].axhline(0.50, color="red", linestyle="--", label="Cancer Positive Threshold (0.50)")

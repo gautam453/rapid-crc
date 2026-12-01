@@ -12,19 +12,19 @@ import torch.nn as nn
 import torch.optim as optim
 
 class InvariantMLP(nn.Module):
-    def __init__(self, in_features, hidden_dim=64):
+    def __init__(self, in_features, hidden_dim=128):
         super().__init__()
         self.feature_extractor = nn.Sequential(
             nn.Linear(in_features, hidden_dim),
-            nn.BatchNorm1d(hidden_dim),
+            nn.LayerNorm(hidden_dim),
             nn.ReLU(),
             nn.Dropout(0.3),
-            nn.Linear(hidden_dim, 32),
-            nn.BatchNorm1d(32),
+            nn.Linear(hidden_dim, 64),
+            nn.LayerNorm(64),
             nn.ReLU(),
-            nn.Dropout(0.2)
+            nn.Dropout(0.3)
         )
-        self.classifier = nn.Linear(32, 1, bias=False)
+        self.classifier = nn.Linear(64, 1, bias=False)
         
     def forward(self, x):
         phi = self.feature_extractor(x)
@@ -42,7 +42,7 @@ def compute_irm_penalty(logits, y):
     return torch.sum(grad ** 2)
 
 class InvariantModel:
-    def __init__(self, in_features, method="irm", lambda_irm=10.0, lr=1e-3, epochs=100, random_state=42):
+    def __init__(self, in_features, method="irm", lambda_irm=10.0, lr=1e-3, epochs=50, random_state=42):
         self.method = method.lower()
         self.lambda_irm = lambda_irm
         self.lr = lr
@@ -99,7 +99,7 @@ class InvariantModel:
                 mean_erm = total_erm_loss / n_envs
                 mean_penalty = total_penalty / n_envs
                 
-                # Anneal IRM penalty (standard IRM training recipe)
+                # Anneal IRM penalty (warm-up 20 epochs, full lambda for remaining epochs)
                 penalty_weight = self.lambda_irm if epoch >= 20 else 1.0
                 loss = mean_erm + penalty_weight * mean_penalty
             elif self.method == "groupdro":
@@ -107,13 +107,12 @@ class InvariantModel:
                 with torch.no_grad():
                     for env in env_data:
                         q[env] *= np.exp(eta_q * env_losses[env].item())
-                    # Normalize q
                     sum_q = sum(q.values())
                     for env in q:
                         q[env] /= sum_q
                         
                 loss = sum(q[env] * env_losses[env] for env in env_data)
-            else: # Standard ERM
+            else:  # Standard ERM
                 loss = sum(env_losses.values()) / len(env_losses)
                 
             loss.backward()
@@ -129,7 +128,6 @@ class InvariantModel:
             x_t = torch.tensor(X, dtype=torch.float32)
             logits, _ = self.model(x_t)
             probs = torch.sigmoid(logits).cpu().numpy().flatten()
-        # Return 2D array [P(y=0), P(y=1)] matching scikit-learn interface
         return np.column_stack([1.0 - probs, probs])
         
     def predict(self, X, threshold=0.5):

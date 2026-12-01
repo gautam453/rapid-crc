@@ -69,10 +69,11 @@ def within_sample_rank_transform(X):
             ranks[i] = r
     return ranks
 
-def log_pseudo_transform(X, eps=1e-5, standardize=True):
+def log_pseudo_transform(X, eps=1e-5, standardize=True, mean=None, std=None, return_stats=False):
     """
     SIAMCAT / Wirbel et al. baseline:
     log10(x + 1e-5), optionally followed by z-score standardization per feature.
+    When mean/std are provided, uses training-fold statistics to prevent test-set leakage.
     """
     X = np.array(X, dtype=np.float64)
     # Ensure relative abundance (0 to 1)
@@ -82,8 +83,15 @@ def log_pseudo_transform(X, eps=1e-5, standardize=True):
     
     log_val = np.log10(X_rel + eps)
     if standardize:
-        mean = np.mean(log_val, axis=0, keepdims=True)
-        std = np.std(log_val, axis=0, keepdims=True)
-        std[std == 0] = 1.0
-        return (log_val - mean) / std
+        if mean is None:
+            mean = np.mean(log_val, axis=0, keepdims=True)
+        if std is None:
+            std = np.std(log_val, axis=0, keepdims=True)
+            std[std == 0] = 1.0
+        scaled = (log_val - mean) / std
+        if return_stats:
+            return scaled, mean, std
+        return scaled
+    if return_stats:
+        return log_val, None, None
     return log_val

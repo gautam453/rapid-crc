@@ -2,13 +2,15 @@
 Baseline Microbiome Machine Learning Models (SIAMCAT / Wirbel / Thomas Baselines):
 - L1-Regularized Logistic Regression (LASSO)
 - Random Forest Classifier
-- Gradient Boosting / XGBoost Classifier
+- XGBoost Classifier
+- Gradient Boosting Classifier
 - Post-Hoc Calibrated Classifiers (Platt Scaling & Isotonic Regression)
 """
 
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.calibration import CalibratedClassifierCV
+from xgboost import XGBClassifier
 
 def train_l1_logistic(X_train, y_train, C=1.0, random_state=42):
     """
@@ -35,7 +37,24 @@ def train_random_forest(X_train, y_train, n_estimators=100, max_depth=10, random
         max_depth=max_depth,
         min_samples_split=5,
         random_state=random_state,
-        n_jobs=-1
+        n_jobs=1
+    )
+    model.fit(X_train, y_train)
+    return model
+
+def train_xgboost(X_train, y_train, n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42):
+    """
+    XGBoost Classifier (gradient boosted trees benchmark).
+    """
+    model = XGBClassifier(
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="logloss",
+        random_state=random_state,
+        n_jobs=1
     )
     model.fit(X_train, y_train)
     return model
